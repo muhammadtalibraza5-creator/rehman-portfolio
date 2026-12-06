@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rehman Joiya · Technical Portfolio</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* ---------- COLOR SYSTEM (NIGHT DEFAULT) ---------- */
+    :root {
+      --bg-deep: #06080c;
+      --bg-surface: #0c1017;
+      --glass-bg: rgba(14, 20, 30, 0.65);
+      --glass-border: rgba(80, 180, 255, 0.12);
+      --glass-hover-border: rgba(0, 200, 255, 0.3);
+
+      --primary: #3b82f6;
+      --primary-glow: #60a5fa;
+      --secondary: #a855f7;
+      --accent: #06b6d4;
+      --accent-glow: #22d3ee;
+      --highlight: #f472b6;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --text-invert: #0f172a;
+
+      --card-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.7);
+      --card-shadow-hover: 0 25px 45px -10px rgba(59, 130, 246, 0.25);
+
+      --radius-card: 24px;
+      --radius-badge: 40px;
+      --transition: 0.3s cubic-bezier(0.2, 0, 0, 1);
+
+      --grid-line: #1e293b;
+      --overlay-1: rgba(59, 130, 246, 0.06);
+      --overlay-2: rgba(168, 85, 247, 0.06);
+      --overlay-3: rgba(6, 182, 212, 0.03);
+    }
+
+    /* ---------- DAY MODE ---------- */
+    body.day-mode {
+      --bg-deep: #eef2f8;
+      --bg-surface: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-border: rgba(59, 130, 246, 0.2);
+      --glass-hover-border: rgba(59, 130, 246, 0.5);
+
+      --primary: #2563eb;
+      --primary-glow: #3b82f6;
+      --secondary: #9333ea;
+      --accent: #0891b2;
+      --accent-glow: #06b6d4;
+      --highlight: #db2777;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-invert: #ffffff;
+
+      --card-shadow: 0 15px 30px -8px rgba(30, 58, 138, 0.15);
+      --card-shadow-hover: 0 25px 45px -10px rgba(37, 99, 235, 0.2);
+
+      --grid-line: #cbd5e1;
+      --overlay-1: rgba(59, 130, 246, 0.08);
+      --overlay-2: rgba(168, 85, 247, 0.07);
+      --overlay-3: rgba(6, 182, 212, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    /* ---------- 3D CANVAS + OVERLAYS ---------- */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    body.day-mode #canvas-container {
+      opacity: 0.55;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 25%, var(--overlay-1) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, var(--overlay-2) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, var(--overlay-3) 0%, transparent 60%);
+      z-index: 1;
+      pointer-events: none;
+      transition: background 0.5s ease;
+    }
+
+    /* ---------- THEME TOGGLE ---------- */
+    .theme-toggle {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 60px;
+      padding: 0.4rem 0.5rem;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.25);
+    }
+
+    .theme-toggle .toggle-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .theme-toggle .toggle-icon.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+    }
+
+    /* ---------- MAIN CONTENT ---------- */
+    .content {
+      position: relative;
+      z-index: 10;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.8rem 1.8rem 4rem;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 1rem 0;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-glow);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-eyebrow i {
+      font-size: 0.8rem;
+    }
+
+    .hero h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(3rem, 11vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary-glow) 40%, var(--secondary) 70%, var(--highlight) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.75rem;
+      filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.2));
+      transition: background 0.5s ease;
+    }
+
+    body.day-mode .hero h1 {
+      filter: drop-shadow(0 0 20px rgba(37, 99, 235, 0.15));
+    }
+
+    .hero .subhead {
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      color: var(--text-secondary);
+      font-weight: 400;
+      margin-bottom: 2rem;
+      border-left: 3px solid var(--accent);
+      padding: 0.6rem 0 0.6rem 1.25rem;
+      border-radius: 0 12px 12px 0;
+      max-width: 700px;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.1), transparent);
+      backdrop-filter: blur(4px);
+      transition: color 0.5s ease, background 0.5s ease;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 0.55rem 1.2rem;
+      border-radius: var(--radius-badge);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary-glow);
+      backdrop-filter: blur(8px);
+      transition: var(--transition);
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge i {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .badge:hover {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.25);
+    }
+
+    /* ---------- SECTIONS ---------- */
+    section {
+      margin: 5.5rem 0;
+    }
+
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--text-primary), var(--primary-glow), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transition: background 0.5s ease;
+    }
+
+    .section-title i {
+      color: var(--accent);
+      font-size: 1.7rem;
+      -webkit-text-fill-color: var(--accent);
+    }
+
+    /* ---------- CARDS ---------- */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 1.8rem;
+      transition: var(--transition);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      border-bottom: 3px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.5), transparent);
+      opacity: 0.6;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--glass-hover-border);
+      border-bottom-color: var(--primary);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .card-header h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      transition: color 0.5s ease;
+    }
+
+    .company {
+      font-weight: 600;
+      color: var(--primary-glow);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 0.2rem;
+    }
+
+    .company i {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .date {
+      background: rgba(59, 130, 246, 0.12);
+      padding: 0.3rem 1rem;
+      border-radius: var(--radius-badge);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary-glow);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+
+    .card-body ul {
+      list-style: none;
+      margin-top: 0.8rem;
+    }
+
+    .card-body li {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.65rem;
+      display: flex;
+      gap: 12px;
+      line-height: 1.5;
+      transition: color 0.5s ease;
+    }
+
+    .card-body li i {
+      color: var(--accent);
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    /* ---------- EDUCATION ---------- */
+    .edu-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .edu-item:last-child {
+      border-bottom: none;
+    }
+
+    .edu-left h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+      color: var(--text-primary);
+      transition: color 0.5s ease;
+    }
+
+    .edu-left span {
+      color: var(--primary-glow);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .edu-right {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: rgba(148, 163, 184, 0.1);
+      padding: 0.2rem 0.9rem;
+      border-radius: 20px;
+    }
+
+    /* ---------- SKILLS ---------- */
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .skill-chip {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-badge);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: var(--transition);
+      backdrop-filter: blur(6px);
+    }
+
+    .skill-chip i {
+      color: var(--secondary);
+      font-size: 1rem;
+    }
+
+    .skill-chip:hover {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: var(--secondary);
+      transform: scale(1.02) translateY(-2px);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.25);
+    }
+
+    /* ---------- CONTACT ---------- */
+    .contact-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 32px;
+      padding: 2rem 2.2rem;
+      border: 1px solid var(--glass-border);
+      margin-top: 2rem;
+      box-shadow: var(--card-shadow);
+      transition: background 0.5s ease, border-color 0.5s ease;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .contact-item i {
+      width: 44px;
+      height: 44px;
+      background: rgba(59, 130, 246, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.2rem;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      transition: var(--transition);
+    }
+
+    .contact-item a {
+      color: var(--text-primary);
+      text-decoration: none;
+      border-bottom: 1px dashed transparent;
+      transition: var(--transition);
+    }
+
+    .contact-item a:hover {
+      color: var(--accent-glow);
+      border-bottom-color: var(--accent-glow);
+    }
+
+    .contact-item:hover i {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+    }
+
+    /* ---------- FOOTER ---------- */
+    .footer-note {
+      text-align: center;
+      margin-top: 4.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding-top: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .footer-note i {
+      color: var(--accent);
+      opacity: 0.7;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 640px) {
+      .content {
+        padding: 1.2rem 1.2rem 3rem;
+      }
+      .hero {
+        min-height: 70vh;
+      }
+      .glass-card {
+        padding: 1.4rem;
+      }
+      .contact-grid {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.2rem;
+        padding: 1.8rem;
+      }
+      .section-title {
+        font-size: 1.6rem;
+      }
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      .theme-toggle {
+        top: 1rem;
+        right: 1rem;
+        padding: 0.3rem 0.4rem;
+      }
+      .theme-toggle .toggle-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+      }
+    }
+
+    /* ---------- ANIMATED FADE-IN ---------- */
+    @keyframes floatIn {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero h1, .hero .subhead, .hero-eyebrow, .badge-group {
+      animation: floatIn 0.8s ease forwards;
+    }
+    .hero .subhead { animation-delay: 0.1s; }
+    .hero-eyebrow { animation-delay: 0.05s; }
+    .badge-group { animation-delay: 0.2s; }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Toggle -->
+  <div class="theme-toggle" id="themeToggle" role="button" aria-label="Toggle day/night mode" tabindex="0">
+    <div class="toggle-icon active" id="nightIcon" title="Night mode"><i class="fas fa-moon"></i></div>
+    <div class="toggle-icon" id="dayIcon" title="Day mode"><i class="fas fa-sun"></i></div>
+  </div>
+
+  <!-- 3D Background -->
+  <div id="canvas-container"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- Main Content -->
+  <div class="content">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-eyebrow">
+        <i class="fas fa-code"></i> Technical Portfolio
+      </div>
+      <h1>Rehman Joiya</h1>
+      <div class="subhead">
+        Senior Technical Officer · Electrical & Inventory Specialist
+      </div>
+      <div class="badge-group">
+        <span class="badge"><i class="fas fa-bolt"></i> Electrician</span>
+        <span class="badge"><i class="fas fa-video"></i> CCTV</span>
+        <span class="badge"><i class="fas fa-snowflake"></i> AC Technician</span>
+        <span class="badge"><i class="fas fa-chart-line"></i> Inventory Control</span>
+      </div>
+    </header>
+
+    <!-- WORK EXPERIENCE -->
+    <section>
+      <div class="section-title">
+        <i class="fas fa-briefcase"></i> Work Experience
+      </div>
+      <div class="card-grid">
+
+        <!-- Senior Technical Officer -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Senior Technical Officer</h3>
+            <span class="date">2024 — Present</span>
+          </div>
+          <div class="company">
+            <i class="fas fa-building"></i> Arar Group of Companies
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><i class="fas fa-check-circle"></i> Oversaw installation, operation, and maintenance of technical equipment across Punjab Specialized Healthcare & Medical Education Department facilities</li>
+              <li><i class="fas fa-check-circle"></i> Managed maintenance and calibration of digital weighing scales to ensure accuracy and reliability</li>
+              <li><i class="fas fa-check-circle"></i> Performed servicing and troubleshooting of thermal sealing machines to maintain operational efficiency</li>
+              <li><i class="fas fa-check-circle"></i> Conducted routine inspections and preventive maintenance to minimize equipment downtime</li>
+              <li><i class="fas fa-check-circle"></i> Coordinated with hospital staff, vendors, and maintenance teams for timely repairs and servicing</li>
+              <li><i class="fas fa-check-circle"></i> Maintained detailed records of maintenance logs, service reports, and equipment performance</li>
+              <li><i class="fas fa-check-circle"></i> Ensured compliance with safety standards, technical guidelines, and departmental policies</li>
+              <li><i class="fas fa-check-circle"></i> Supported internal and external audits by providing accurate technical documentation</li>
+              <li><i class="fas fa-check-circle"></i> Monitored equipment performance and recommended improvements for efficiency</li>
+              <li><i class="fas fa-check-circle"></i> Provided technical support and guidance to healthcare staff regarding equipment usage</li>
+              <li><i class="fas fa-check-circle"></i> Ensured proper functioning of equipment across multiple healthcare facilities in Punjab</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Inventory Control Officer -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Inventory Control Officer</h3>
+            <span class="date">2022 — 2024</span>
+          </div>
+          <div class="company">
+            <i class="fas fa-building"></i> Me-Planet (ARAR Group of Companies)
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><i class="fas fa-check-circle"></i> Managed and maintained accurate inventory records for materials, supplies, and equipment.</li>
+              <li><i class="fas fa-check-circle"></i> Monitored stock levels and ensured timely replenishment to prevent shortages and overstocking.</li>
+              <li><i class="fas fa-check-circle"></i> Conducted regular physical stock counts and reconciled inventory with system records.</li>
+              <li><i class="fas fa-check-circle"></i> Monitored and documented the receipt, storage, issuance, and movement of inventory.</li>
+              <li><i class="fas fa-check-circle"></i> Prepared inventory reports and maintained proper stock documentation and records.</li>
+              <li><i class="fas fa-check-circle"></i> Identified and investigated inventory discrepancies, losses, and variances.</li>
+              <li><i class="fas fa-check-circle"></i> Coordinated with procurement, warehouse, and operational teams to ensure smooth inventory management.</li>
+              <li><i class="fas fa-check-circle"></i> Implemented proper storage and organization practices to improve stock accessibility and control.</li>
+              <li><i class="fas fa-check-circle"></i> Ensured compliance with organizational inventory procedures and safety requirements.</li>
+              <li><i class="fas fa-check-circle"></i> Supported audits by maintaining accurate records and providing required inventory documentation.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Store Keeper -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Store Keeper</h3>
+            <span class="date">2021 — 2022</span>
+          </div>
+          <div class="company">
+            <i class="fas fa-building"></i> Zee International
+          </div>
+          <div class="card-body">
+            <ul>
+              <li><i class="fas fa-check-circle"></i> Maintained store operations, stock records, and organized inventory.</li>
+              <li><i class="fas fa-check-circle"></i> Assisted in receiving, storing, and issuing materials.</li>
+              <li><i class="fas fa-check-circle"></i> Performed regular stock checks and updated records.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section>
+      <div class="section-title">
+        <i class="fas fa-graduation-cap"></i> Education
+      </div>
+      <div class="glass-card" style="padding: 1.5rem 2rem;">
+        <div class="edu-item">
+          <div class="edu-left">
+            <h4>Diploma in Electrical</h4>
+            <span>TEVTA</span>
+          </div>
+          <div class="edu-right">2021</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-left">
+            <h4>F.A</h4>
+            <span>Punjab Science Academy</span>
+          </div>
+          <div class="edu-right">2019 — 2021</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-left">
+            <h4>Matriculation</h4>
+            <span>Govt. Middle High School Fort Abbas</span>
+          </div>
+          <div class="edu-right">2017 — 2019</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section>
+      <div class="section-title">
+        <i class="fas fa-cogs"></i> Skills
+      </div>
+      <div class="glass-card" style="padding: 2rem;">
+        <div class="skills-grid">
+          <div class="skill-chip"><i class="fas fa-bolt"></i> Electrician</div>
+          <div class="skill-chip"><i class="fas fa-video"></i> CCTV</div>
+          <div class="skill-chip"><i class="fas fa-snowflake"></i> AC Technician</div>
+          <div class="skill-chip"><i class="fas fa-users"></i> Team work & Management</div>
+          <div class="skill-chip"><i class="fas fa-comments"></i> Management & Communication</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section>
+      <div class="section-title">
+        <i class="fas fa-address-card"></i> Connect
+      </div>
+      <div class="contact-grid">
+        <div class="contact-item">
+          <i class="fas fa-envelope"></i>
+          <a href="mailto:joiyarehman6@gmail.com">joiyarehman6@gmail.com</a>
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-phone-alt"></i>
+          <a href="tel:+923011457312">0301-1457312</a>
+        </div>
+        <div class="contact-item">
+          <i class="fab fa-linkedin-in"></i>
+          <a href="https://www.linkedin.com/in/rehman-joiya-48baa326a" target="_blank">linkedin.com/in/rehman-joiya</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <div class="footer-note">
+      <i class="fas fa-cube"></i>
+      Rehman Joiya · Technical Portfolio · 3D Interactive Theme
+    </div>
+  </div>
+
+  <!-- ========== THREE.JS ANIMATION ========== -->
+  <script>
+    (function() {
+      // Scene
+      const scene = new THREE.Scene();
+      const isNight = !document.body.classList.contains('day-mode');
+      scene.background = new THREE.Color(isNight ? 0x06080c : 0xeef2f8);
+
+      const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(3, 2, 26);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+      // --- Particles / Network ---
+      const particleCount = 180;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+
+      const palette = [
+        new THREE.Color(0x3b82f6),
+        new THREE.Color(0xa855f7),
+        new THREE.Color(0x06b6d4),
+        new THREE.Color(0xf472b6),
+        new THREE.Color(0x60a5fa)
+      ];
+
+      for (let i = 0; i < particleCount; i++) {
+        const radius = 9 + Math.random() * 14;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos((Math.random() * 2) - 1);
+
+        const x = radius * Math.sin(phi) * Math.cos(theta);
+        const y = radius * Math.sin(phi) * Math.sin(theta) * 0.75;
+        const z = radius * Math.cos(phi) * 0.95;
+
+        positions[i*3] = x;
+        positions[i*3+1] = y;
+        positions[i*3+2] = z;
+
+        const col = palette[Math.floor(Math.random() * palette.length)].clone();
+        col.lerp(new THREE.Color(0xffffff), Math.random() * 0.3);
+        colors[i*3] = col.r;
+        colors[i*3+1] = col.g;
+        colors[i*3+2] = col.b;
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      // Points
+      const pointsMat = new THREE.PointsMaterial({
+        size: 0.5,
+        vertexColors: true,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true
+      });
+      const points = new THREE.Points(geometry, pointsMat);
+      scene.add(points);
+
+      // --- Lines between close particles ---
+      const lineGeometry = new THREE.BufferGeometry();
+      const linePositions = [];
+      const lineColors = [];
+      const threshold = 6.8;
+
+      for (let i = 0; i < particleCount; i++) {
+        for (let j = i + 1; j < particleCount; j++) {
+          const dx = positions[i*3] - positions[j*3];
+          const dy = positions[i*3+1] - positions[j*3+1];
+          const dz = positions[i*3+2] - positions[j*3+2];
+          const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+          if (dist < threshold) {
+            linePositions.push(
+              positions[i*3], positions[i*3+1], positions[i*3+2],
+              positions[j*3], positions[j*3+1], positions[j*3+2]
+            );
+            const c1 = new THREE.Color(colors[i*3], colors[i*3+1], colors[i*3+2]);
+            const c2 = new THREE.Color(colors[j*3], colors[j*3+1], colors[j*3+2]);
+            const mixed = c1.lerp(c2, 0.5);
+            lineColors.push(mixed.r, mixed.g, mixed.b);
+            lineColors.push(mixed.r, mixed.g, mixed.b);
+          }
+        }
+      }
+
+      if (linePositions.length > 0) {
+        lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+        lineGeometry.setAttribute('color', new THREE.Float32BufferAttribute(lineColors, 3));
+        const lineMat = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.2,
+          blending: THREE.AdditiveBlending
+        });
+        const lines = new THREE.LineSegments(lineGeometry, lineMat);
+        scene.add(lines);
+      }
+
+      // --- Floating orbs / small spheres ---
+      const sphereGeo = new THREE.SphereGeometry(0.18, 8, 8);
+      for (let k = 0; k < 35; k++) {
+        const mat = new THREE.MeshStandardMaterial({
+          color: palette[k % palette.length],
+          emissive: palette[k % palette.length],
+          emissiveIntensity: 0.5,
+          roughness: 0.2,
+          metalness: 0.3,
+          transparent: true,
+          opacity: 0.8
+        });
+        const sphere = new THREE.Mesh(sphereGeo, mat);
+        const rad = 13 + Math.random() * 12;
+        const theta2 = Math.random() * Math.PI * 2;
+        const phi2 = Math.acos((Math.random() * 2) - 1);
+        sphere.position.set(
+          rad * Math.sin(phi2) * Math.cos(theta2),
+          rad * Math.sin(phi2) * Math.sin(theta2) * 0.8,
+          rad * Math.cos(phi2) * 0.9
+        );
+        scene.add(sphere);
+      }
+
+      // --- Lights ---
+      const ambient = new THREE.AmbientLight(0x404060, 1.2);
+      scene.add(ambient);
+
+      const light1 = new THREE.PointLight(0x3b82f6, 1.2, 50);
+      light1.position.set(12, 18, 18);
+      scene.add(light1);
+
+      const light2 = new THREE.PointLight(0xa855f7, 1, 50);
+      light2.position.set(-18, -12, 12);
+      scene.add(light2);
+
+      const light3 = new THREE.PointLight(0x06b6d4, 0.8, 60);
+      light3.position.set(15, -18, -12);
+      scene.add(light3);
+
+      // subtle grid floor
+      const gridHelper = new THREE.GridHelper(50, 50, 0x3b82f6, 0x1e293b);
+      gridHelper.position.y = -14;
+      gridHelper.material.opacity = 0.08;
+      gridHelper.material.transparent = true;
+      scene.add(gridHelper);
+
+      // Animation
+      let time = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        time += 0.0018;
+
+        points.rotation.y += 0.00035;
+        points.rotation.x = Math.sin(time * 0.6) * 0.04;
+        points.rotation.z += 0.00012;
+
+        camera.position.x = 3 + Math.sin(time * 0.8) * 1.8;
+        camera.position.y = 2 + Math.cos(time * 1.1) * 1.5;
+        camera.lookAt(0, 0, 0);
+
+        light1.position.x = 12 + Math.sin(time * 2.2) * 6;
+        light1.position.z = 18 + Math.cos(time * 2.5) * 6;
+        light2.position.x = -18 + Math.sin(time * 1.9) * 7;
+        light2.position.y = -12 + Math.cos(time * 2.1) * 5;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      // Resize
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Expose scene for theme updates (optional)
+      window.__threeScene = scene;
+      window.__threeRenderer = renderer;
+      window.__threeGrid = gridHelper;
+    })();
+
+    // ========== THEME TOGGLE LOGIC ==========
+    (function() {
+      const body = document.body;
+      const nightIcon = document.getElementById('nightIcon');
+      const dayIcon = document.getElementById('dayIcon');
+      const toggle = document.getElementById('themeToggle');
+
+      function setDayMode(isDay) {
+        if (isDay) {
+          body.classList.add('day-mode');
+          nightIcon.classList.remove('active');
+          dayIcon.classList.add('active');
+          // Update 3D scene background
+          if (window.__threeScene) {
+            window.__threeScene.background = new THREE.Color(0xeef2f8);
+          }
+          if (window.__threeGrid) {
+            window.__threeGrid.material.color = new THREE.Color(0x94a3b8);
+            window.__threeGrid.material.opacity = 0.15;
+          }
+        } else {
+          body.classList.remove('day-mode');
+          nightIcon.classList.add('active');
+          dayIcon.classList.remove('active');
+          if (window.__threeScene) {
+            window.__threeScene.background = new THREE.Color(0x06080c);
+          }
+          if (window.__threeGrid) {
+            window.__threeGrid.material.color = new THREE.Color(0x3b82f6);
+            window.__threeGrid.material.opacity = 0.08;
+          }
+        }
+        // Save preference
+        try {
+          localStorage.setItem('theme', isDay ? 'day' : 'night');
+        } catch (e) {}
+      }
+
+      // Load saved preference
+      let savedTheme = 'night';
+      try {
+        savedTheme = localStorage.getItem('theme') || 'night';
+      } catch (e) {}
+      if (savedTheme === 'day') {
+        setDayMode(true);
+      }
+
+      // Toggle handlers
+      toggle.addEventListener('click', () => {
+        const isDay = !body.classList.contains('day-mode');
+        setDayMode(isDay);
+      });
+
+      // Keyboard accessibility
+      toggle.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const isDay = !body.classList.contains('day-mode');
+          setDayMode(isDay);
+        }
+      });
+
+      // Allow clicking individual icons
+      nightIcon.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setDayMode(false);
+      });
+      dayIcon.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setDayMode(true);
+      });
+    })();
+  </script>
+</body>
+</html>
